@@ -31,5 +31,18 @@
 <h2>Change one thing</h2><p>Replace the select expression with <code>/urlset/url/loc</code> and rerun the transform. The output is empty. Restore the prefixed expression and the URL reappears. The prefix <code>sm</code> belongs to the stylesheet. It can have another name as long as the binding and expression agree on the exact namespace URI.</p>
 <h2>If the result is still empty</h2><p>Inspect the root element. A sitemap index uses <code>sitemapindex/sitemap/loc</code> instead. With the same namespace binding, select <code>/sm:sitemapindex/sm:sitemap/sm:loc</code>. If the XML parser reports mismatched tags, repair the input before testing the XPath. Removing the namespace from your published sitemap changes the document and can hide the original bug.</p>
 
+<h2>Why does only the first URL print?</h2>
+<p>Try a second entry. In your local <code>sitemap.xml</code>, insert this line just before <code>&lt;/urlset&gt;</code>:</p>
+<pre><code>&lt;url&gt;&lt;loc&gt;https://example.org/reference&lt;/loc&gt;&lt;/url&gt;</code></pre>
+<p>Run <code>xsltproc extract.xsl sitemap.xml</code> again. The XPath now matches two elements, but the stylesheet still prints only <code>https://example.org/guide</code>. In XSLT 1.0, <code>xsl:value-of</code> converts a node-set to the string value of its first node in document order.</p>
+<p>In your local stylesheet, replace the single <code>xsl:value-of</code> line inside the template with this loop. The dot selects the current <code>loc</code>, and <code>&amp;#10;</code> adds a line break after each URL.</p>
+<pre><code>&lt;xsl:for-each select="/sm:urlset/sm:url/sm:loc"&gt;
+  &lt;xsl:value-of select="."/&gt;&lt;xsl:text&gt;&amp;#10;&lt;/xsl:text&gt;
+&lt;/xsl:for-each&gt;</code></pre>
+<p>Rerun the same command. You should see both URLs in document order:</p>
+<pre><samp>https://example.org/guide
+https://example.org/reference</samp></pre>
+<p><a href="https://www.w3.org/TR/1999/REC-xpath-19991116/#function-string">XPath 1.0 string conversion rules</a></p>
+
 <aside class="next" aria-labelledby="next-title"><h2 id="next-title">See the result before changing your sitemap</h2><p>Open the free XSLT Studio in XML Restore, load the two sample files, and compare the output before and after adding <code>sm:</code>. No need to upload your XML.</p><a class="button" href="https://chromewebstore.google.com/detail/gokjgpdengdnekkkdbecfhdaaalejomc?utm_source=github_pages&amp;utm_medium=owned_seo&amp;utm_campaign=pages_sitemap_xpath_v01&amp;utm_content=article_end">Get the free Chrome extension <span aria-hidden="true">↗</span></a></aside>
 <footer>Published by the developer of XML Restore. AI assisted with drafting this tutorial.</footer></article></div></main></body></html>
