@@ -30,7 +30,28 @@
   &lt;/xsl:template&gt;
 &lt;/xsl:stylesheet&gt;</code></pre>
 <h2>Change one thing</h2><p>Replace the select expression with <code>/urlset/url/loc</code> and rerun the transform. The output is empty. Restore the prefixed expression and the URL reappears. The prefix <code>sm</code> belongs to the stylesheet. It can have another name as long as the binding and expression agree on the exact namespace URI.</p>
-<h2>If the result is still empty</h2><p>Inspect the root element. A sitemap index uses <code>sitemapindex/sitemap/loc</code> instead. With the same namespace binding, select <code>/sm:sitemapindex/sm:sitemap/sm:loc</code>. If the XML parser reports mismatched tags, repair the input before testing the XPath. Removing the namespace from your published sitemap changes the document and can hide the original bug.</p>
+<h2>Still no matches? Check for a sitemap index</h2>
+<p>If the root is <code>&lt;sitemapindex&gt;</code>, the file lists <strong>other sitemaps</strong>, not web pages. The original <code>/sm:urlset/sm:url/sm:loc</code> query correctly returns nothing. Try the pair below in the free XSLT Studio. The same namespace still applies; only the path changes.</p>
+<details><summary>Show a two-sitemap example and its stylesheet</summary>
+<p><strong>Sitemap index sample</strong></p><pre><code id="index-fixture">&lt;sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"&gt;
+  &lt;sitemap&gt;&lt;loc&gt;https://example.org/posts-sitemap.xml&lt;/loc&gt;&lt;/sitemap&gt;
+  &lt;sitemap&gt;&lt;loc&gt;https://example.org/pages-sitemap.xml&lt;/loc&gt;&lt;/sitemap&gt;
+&lt;/sitemapindex&gt;</code></pre>
+<p><strong>XSLT 1.0 stylesheet</strong></p><pre><code id="index-stylesheet">&lt;xsl:stylesheet version="1.0"
+  xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+  xmlns:sm="http://www.sitemaps.org/schemas/sitemap/0.9"&gt;
+  &lt;xsl:output method="text"/&gt;
+  &lt;xsl:template match="/"&gt;
+    &lt;xsl:for-each select="/sm:sitemapindex/sm:sitemap/sm:loc"&gt;
+      &lt;xsl:value-of select="."/&gt;&lt;xsl:text&gt;&amp;#10;&lt;/xsl:text&gt;
+    &lt;/xsl:for-each&gt;
+  &lt;/xsl:template&gt;
+&lt;/xsl:stylesheet&gt;</code></pre>
+<p><strong>Expected output: two child sitemap URLs</strong></p>
+<pre><code>https://example.org/posts-sitemap.xml
+https://example.org/pages-sitemap.xml</code></pre>
+</details>
+<p>To get actual page URLs, open a child sitemap that has a <code>&lt;urlset&gt;</code> root and run the original query on that file. This example does not fetch child files. If the parser instead reports mismatched tags, fix the XML first; removing the namespace is not a fix.</p>
 
 <h2>Why does only the first URL print?</h2>
 <p>Try a second entry. In your local <code>sitemap.xml</code>, insert this line just before <code>&lt;/urlset&gt;</code>:</p>
